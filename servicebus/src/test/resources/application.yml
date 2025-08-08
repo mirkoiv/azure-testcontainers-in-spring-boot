@@ -1,0 +1,59 @@
+# default
+
+spring:
+  application:
+    name: servicebus-testcontainer
+  jms:
+    servicebus:
+      pricing-tier: "Standard"
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: "client"
+  cloud:
+    azure:
+      servicebus:
+        entity-type: queue
+        entity-name: queue.1
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: "jms"
+  cloud:
+    azure:
+      servicebus:
+        entity-type: queue
+        entity-name: queue.2
+  jms:
+    listener:
+      session:
+        transacted: false
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: "stream-binder"
+  cloud:
+    function:
+      definition: consume
+    stream:
+      bindings:
+        consume-in-0:
+          destination: queue.3
+      servicebus:
+        bindings:
+          consume-in-0:
+            consumer:
+              auto-complete: false
+    azure:
+      servicebus:
+        entity-type: queue
+        entity-name: queue.3
